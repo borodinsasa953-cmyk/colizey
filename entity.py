@@ -25,7 +25,7 @@ class Entity:
                  if self.y + dy < HEIGHT - self.height:
                       self.y += dy
 class Fighter(Entity):
-    def __init__(self,x,y,width,heigth,color,hp,speed,direction='right',attack_range=70,damage=30):
+    def __init__(self,x,y,width,heigth,color,hp,speed,direction='right',attack_range=70,damage=30,cooldown = 300):
         super().__init__(x,y,width,heigth,color)
         self.direction = direction
         self.attack_range = attack_range
@@ -33,6 +33,7 @@ class Fighter(Entity):
         self.max_hp = hp
         self.damage = damage
         self.speed = speed
+        self.cooldown = cooldown
         self.last_attack_time = 0
         self.hitbox = None
         self.hitbox_color = None

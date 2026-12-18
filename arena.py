@@ -35,7 +35,7 @@ class Arena:
 
     def try_attack(self,attacker,defender):
         current_time = pygame.time.get_ticks()
-        if current_time - attacker.last_attack_time > 300:
+        if current_time - attacker.last_attack_time > attacker.cooldown:
             hitbox = attacker.attack()
             if isinstance(hitbox,Projectile):
                 self.projectiles.append(hitbox)
