@@ -1,5 +1,6 @@
 from utils import colors
 import pygame
+from entity import Projectile
 class Arena:
     def  __init__(self,screen,fighters):
         self.fighters = fighters
@@ -8,10 +9,22 @@ class Arena:
         self.font = pygame.font.Font(None,72)
         self.running = True
         self.winner = None
+        self.hitbox = None
+        self.projectiles = []
     def update(self):
         key = pygame.key.get_pressed()
         width = self.screen.get_width()
         height = self.screen.get_height()
+        for proj in self.projectiles[:]:
+            proj.update()
+        for proj in self.projectiles[:]:
+            for f in self.fighters:
+                if f != proj.owner and proj.get_rect().colliderect(f.get_rect()):
+                    f.take_damage(proj.damage)
+                    self.projectiles.remove(proj)
+                    break
+        self.projectiles = [p for p in self.projectiles if 0 < p.x < self.screen.get_width()]
+
         for f in self.fighters:
              f.handle_input(key,width,height)
         
@@ -24,10 +37,15 @@ class Arena:
         current_time = pygame.time.get_ticks()
         if current_time - attacker.last_attack_time > 300:
             hitbox = attacker.attack()
-            pygame.draw.rect(self.screen,colors['RED'],hitbox,2)
-            if hitbox.colliderect(defender.get_rect()):
-                pygame.draw.rect(self.screen,colors['GREEN'],hitbox,2)
-                defender.take_damage(attacker.damage)
+            if isinstance(hitbox,Projectile):
+                self.projectiles.append(hitbox)
+            attacker.hitbox = hitbox
+            attacker.hitbox_color = colors['RED']
+            if not isinstance(hitbox,Projectile):
+                if hitbox.colliderect(defender.get_rect()):
+                    attacker.hitbox = hitbox
+                    attacker.hitbox_color = colors['GREEN']
+                    defender.take_damage(attacker.damage)
             attacker.last_attack_time = pygame.time.get_ticks()
     def handle_events(self):
         for event in pygame.event.get():
@@ -44,6 +62,12 @@ class Arena:
             f.draw(self.screen)
         
             f.draw_hp(self.screen)
+
+            if f.hitbox is not None and pygame.time.get_ticks() - f.last_attack_time < 100:
+                if isinstance(f.hitbox, pygame.Rect):
+                    pygame.draw.rect(self.screen,f.hitbox_color,f.hitbox,2)
+        for p in self.projectiles:
+            pygame.draw.rect(self.screen,p.color,(p.x,p.y,p.width,p.height))
         if self.winner is not None:
             text = self.font.render(f'Победил {self.winner.name}!',True,colors['WHITE'])
             self.screen.blit(text,(200,250))

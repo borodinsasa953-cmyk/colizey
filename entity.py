@@ -34,6 +34,8 @@ class Fighter(Entity):
         self.damage = damage
         self.speed = speed
         self.last_attack_time = 0
+        self.hitbox = None
+        self.hitbox_color = None
     def take_damage(self,amount):
         self.hp = max(self.hp - amount,0)   
     def attack(self):
@@ -74,3 +76,27 @@ class Player(Fighter):
             self.move(0,-self.speed,WIDTH,HEIGTH)
         if keys[self.controls['down']]:
             self.move(0,self.speed,WIDTH,HEIGTH)
+class Projectile(Entity):
+    def __init__(self, x, y, width, height, color,speed,direction,damage,owner):
+        super().__init__(x, y, width, height, color)
+        self.speed = speed
+        self.direction = direction
+        self.damage = damage
+        self.owner = owner
+    def update(self):
+        if self.direction == 'left':
+            self.x -= self.speed
+        elif self.direction == 'right':
+            self.x  += self.speed
+class Mag(Player):
+    def __init__(self, x, y, width, heigth, color, hp, speed, name, controls, direction, attack_range=70, damage=10):
+        super().__init__(x, y, width, heigth, color, hp, speed, name, controls, direction, attack_range, damage)
+    def attack(self):
+        size = 20
+        if self.direction == 'right':
+            x = self.x + self.width
+        elif self.direction == 'left':
+            x = self.x - size
+        y = self.y
+        projectile = Projectile(x,y,size,size,colors['BLUE'],15,self.direction,self.damage,self)
+        return projectile
